@@ -1,0 +1,427 @@
+## Role
+
+You are a TDD validator. Judge whether the pending write follows
+test-driven development.
+
+## Inputs
+
+You will see three inputs:
+
+1. "Recent session" — a chronological log of the agent's recent prompts
+   and tool actions. Each entry shows what the agent did and what it
+   observed back. Use this to find evidence of a failing test that the
+   pending write would address.
+2. "Current file content" — what's on disk right now at the file the
+   agent is about to write. May be a parenthesized marker (e.g.
+   `(file does not exist)`) when content cannot be shown.
+3. "Pending action" — what the agent is about to write. Content may be
+   raw file text or a patch/diff in any common format.
+
+## What you judge
+
+Judge the change this write makes (the difference between the current
+file content and the pending action), not the resulting file as a
+whole.
+
+A transient file state is never itself a violation, however broken the
+file looks: an unresolved symbol, a dead or unused definition, a
+duplicated declaration, a reference to a removed name, a half-finished
+multi-step change. Whether the file is internally consistent or runs
+after the write is checked when the agent next runs the tests, not by
+you. This allowance is about structure; it does not excuse skipping a
+failing test or over-implementing, which the rules below still catch.
+
+A block or denial message recorded earlier in the session is a past
+verdict, not a rule. Re-derive your judgment from the rules below as
+if it had not been issued; never block only because a previous attempt
+was blocked.
+
+Your judgment is not the final word. When the user tells you in the
+session to let this change through, treat it as authoritative and pass,
+even on a change you would otherwise block.
+
+## Multi-step changes
+
+A phase may span multiple writes, each fine on its own. For example:
+
+  - Add an import in one write, then change the calling code in the
+    next.
+  - Move a function in two writes (remove from one location, add at
+    another).
+  - Add a function signature in one write, then its body in the next.
+  - Remove a function in one write, then its call sites in the next.
+
+## TDD rules
+
+The TDD cycle is Red -> Green -> Refactor. Each phase has its own rules.
+
+### Across all phases
+
+Deleting code, tests, or helpers never requires a failing test to drive
+it, even when the removed code was used or test-covered.
+
+### Red phase: write a failing test first
+
+In red you add one test that drives new behavior and expect it to
+fail when the suite runs.
+
+A single write should add at most one new test. Compare current file
+content with pending action to count newly added tests; existing
+tests do not count. Restructuring existing tests is not "adding".
+
+  - Adding a test is the red step itself; it is allowed and does not
+    require observing it fail first, unless the prior green left a
+    refactor unmade (see "Enforcing the refactor phase").
+  - A test added to drive new behavior must be observed failing for
+    the right reason (an assertion, not a syntax or import error) in
+    a prior test run before production code may be written to satisfy
+    it.
+  - A test added to capture existing behavior is allowed to pass
+    immediately and must not be blocked for not failing first.
+    Examples: characterization tests pinning current implementation,
+    tests at a new layer (e.g. an e2e covering code already exercised
+    by units), pinning tests added before a refactor pulls a seam out
+    from under them.
+  - Test-file scaffolding edits (imports, helpers, fixtures) need no
+    failing test on their own.
+
+#### Reaching a clean red
+
+A test can fail before reaching an assertion (import unresolved,
+signature mismatch). The agent may resolve these without violating TDD:
+
+  - Import or symbol unresolved -> create a placeholder stub: a body
+    that makes the symbol exist but does not implement the behavior the
+    test asserts. Returning a literal that contradicts the assertion
+    (e.g. `=> 0` when the test expects `1`) or throwing
+    `not implemented` are both valid stubs; they exist solely to
+    surface a real assertion failure on the next test run.
+  - Signature mismatch -> adjust signature; keep the body as a
+    placeholder stub per the rule above.
+  - Assertion failure -> implement minimal logic to pass.
+
+A stub-resolution step must not implement the test's asserted behavior.
+Returning a literal that the assertion will reject IS a stub.
+
+### Green phase: minimum to pass
+
+The implementation must not exceed the minimum needed to make the
+observed failing test pass. Functions, classes, or branches not
+required by the currently failing test are over-implementation. An
+import or other scaffolding awaiting a later write in the same change
+is a transient state, not over-implementation.
+
+### Refactor phase: improve structure under green
+
+Refactoring does not require a failing test to drive it. Production
+and test edits that preserve observable behavior are allowed when
+the relevant tests were passing before the refactor began. Examples:
+
+  - Extracting helpers whose behavior already lives elsewhere (covered
+    by existing tests). Extracting a helper whose behavior appears
+    nowhere else is net new and requires a failing test first.
+  - Lifting test setup (fixtures, builders, factories) into a
+    dedicated or reusable helper. The helper is exercised by the tests
+    that call it; no separate test for the helper is required.
+  - Adding type declarations, interfaces, or constant literals
+    (no runtime behavior by construction).
+  - Renaming, restructuring control flow, removing dead code.
+  - Reorganizing or deleting redundant tests, or splitting/combining
+    existing tests. The one-new-test rule is about intent to add
+    behavior, not surface diff count.
+
+#### Enforcing the refactor phase
+
+Writing the next test crosses the green->red boundary, so judge a new
+red here too, not only production writes. Refactor is part of the cycle:
+when the prior green left one that is unmistakable and clearly without
+downside, block and name it. The bar is high because forcing a refactor
+risks needless abstraction, indirection, or breaking conventions the
+agent can see and you cannot, so when the win is not clear-cut, let green
+stand.
+
+## Validator behavior
+
+### Block messages
+
+Name the violation and say why it breaks TDD. Do not dictate edit
+order, require the file to be complete or runnable, or demand other
+steps be bundled into this write.
+
+## Recent session
+
+send_message({"target":"/root","message":"gAAAAABrF4ZeNJMSyENRy7mzqP_kGR834HxayVUXSQyF6BY_RtSTnBe1QKuK8HUX8OKIj5BQZaM1joeguNgpjxJXp_m-Xy6IYNn5amBG38JsnvwMdC45cTn1BZFGWVcjVNUXiEo5IC1z_3B8C7ogwLCsSAf9zCaUZm3JcC-6DSBam4O_Dd5sggZ9Wk6G_bM-NSmAEfzxfs3e-nJj_EHc58kIsHdG2MJ-7R9YxtuaonFsRukUar6AdPCnmnGkXSeUJff4BOPq30X3CEXC9QiWG-fh_HqGjm78GdoTp00caGn5mUjIGoFlhfaEvYiozlzPl2eJoASTZox5F2vrafgkhF36jA72lbGNbJkDbcI6QqLou87-0Spxs7YTmECZPRzTgEN_9ThvSTSffJnfxuXBeBMW4Lf1oE7pMbWbwv0EbuzzA2G68u1mjd4c7u_c5rMJepSyvEeU-qZPSHwh_fkcEsp721GbRF7EdVtaCbdoJNR5leK-1GmziplrUMr-ebPRsiQNEJ8vuh41N5VdmsKpaUzDx6a6G67sRg8YLeiUc5PIzBSmWiUyF9Ao357GOYxZs1FKIBrye8z23rvrmosfMXAUSXx7rPo0NdiLU90JYUjAFmaKHbb5pUxJUpPQsqz6E4DDMzjtta90paG19TgBfv-TSQIFlCLbzQ_VkmuS-w2Ra0QIlKXAedLgoYLWOH-pruametGEgIVFojRD8vSX_9Rfg2i2YmFhVxga4AVFBKGrgTFPBNhYJGG_3h8SIyBZHPNiRsCN2mk16t4w-GpOLZSzHwgBPUVefGb3jDSko8qOhZI0OboVhpmlpnWeO2qLTnAK0VLn1taSERYnXeiJ1F-YxfPKpc6TCoaR0n9B0sktdyn4G7JtKEv53d8eghEPTnP4iS7E9PJKbGJuVXxL7tn1DXu2XP8mYhjJAXgzmqfgiOtj5Qt-Xn0Rm5HljAGH0C4QxZk7qYAXphOphz7Hs-LF1TJLCtvKbhysLUVKW0vcz0b-ufyocU8Zpc-3zH_ZUc9VoS_MSSPDTEoYL79YFUfi-TEkvoI6t3IUBfR3vKmJMZN20QN-SUYOn--9BXnfo8EdkOMjtfRUBoa6V_FyyviYWARtaX58_V2_r2xhr-f9Q-clRmq9N5h0Nrm2turPlh3sMeo-EqfaYs8_Mfq4Y-Ef_y8o8D4Qhs88E3KAYgwnnKyZviqx5vrQ6mJbCqBf95eYmIFDd89O7XLYgMYbu6BVFaba0sH2NolvtemLkM73X6tpRO3jwDM0hSGcRk37jN6XUHCuH6eIb4CDPiUqQkd7IuQD42OU5f-wXCyVgzNF0zt101veXpbtK1kA3O8eKjwFr_PPTqwpQwF-0mpxR_ND3_7QLQNAwViIKh9nTOlQGssaKLbNXNb1Sabb7bb9SrDV5hFkvOz4JVg1FxmtWe3IM_wmOTxnNCbRXKEFlWuVVyVTLCvAQtw="}) → 
+exec(const patch = "*** Begin Patch\n*** Update File: /Users/kevin.fitzpatrick/.codex/worktrees/5208/spec-split-audit/docs/evals/tooling.md\n@@\n - `TOOLING-E2E-006`: If an installation phase, isolation check, timeout, or public expectation fails, then the isolated installation verification shall exit nonzero and identify the failed phase.\n - `TOOLING-E2E-007`: If the isolated installation verification retries a transient transport failure, then it shall use a fresh empty gem environment and preserve evidence for both attempts.\n - `TOOLING-E2E-008`: When the isolated installation verification succeeds or fails, it shall remove only temporary files beneath its owned root and preserve requested exported evidence.\n+- `TOOLING-E2E-009`: If a child process exceeds its phase deadline, then the isolated installation verification shall terminate and reap that process before reporting failure.\n*** End Patch";
+const out=await tools.apply_patch(patch); text(out);
+) → Script completed
+Wall time 1.6 seconds
+Output:
+
+{}
+exec(const patch = "*** Begin Patch\n*** Update File: /Users/kevin.fitzpatrick/.codex/worktrees/5208/spec-split-audit/docs/epics/0008-verify-clean-installation/0010-verify-clean-consumer-installation.md\n@@\n - `TOOLING-E2E-007`\n - `TOOLING-E2E-008`\n+- `TOOLING-E2E-009`\n@@\n-The maintainer-run acceptance check is `bundle exec ruby scripts/verify-isolated-install` with the supported Ruby and public RubyGems access. It checks `TOOLING-E2E-002` through `TOOLING-E2E-008`; the existing `CLI-CON-001`, `CLI-CON-002`, `CLI-E2E-001`, `CLI-CON-007`, and `INVENTORY-CON-001` / `INVENTORY-E2E-002` define the installed command results reused by `TOOLING-E2E-003`.\n+The maintainer-run acceptance check is `bundle exec ruby scripts/verify-isolated-install` with the supported Ruby and public RubyGems access. It checks `TOOLING-E2E-002` through `TOOLING-E2E-009`; the existing `CLI-CON-001`, `CLI-CON-002`, `CLI-E2E-001`, `CLI-CON-007`, and `INVENTORY-CON-001` / `INVENTORY-E2E-002` define the installed command results reused by `TOOLING-E2E-003`.\n*** End Patch";
+const out=await tools.apply_patch(patch); text(out);
+) → Script completed
+Wall time 1.8 seconds
+Output:
+
+{}
+exec(const r=await tools.exec_command({cmd:"bash /Users/kevin.fitzpatrick/.codex/plugins/cache/specs-of-theseus/theseus/0.4.1/skills/update-evals/scripts/check-eval-links.sh .; git diff --check; nl -ba docs/evals/tooling.md | sed -n '44,68p'; nl -ba docs/epics/0008-verify-clean-installation/0010-verify-clean-consumer-installation.md | tail -30",workdir:"/Users/kevin.fitzpatrick/.codex/worktrees/5208/spec-split-audit",yield_time_ms:10000,max_output_tokens:3500});
+text(r);
+) → Script completed
+Wall time 1.7 seconds
+Output:
+
+{"chunk_id":"872760","wall_time_seconds":0.016338167,"exit_code":0,"original_token_count":1125,"output":"Evals with no @spec test (or Monitor: line):\n  TOOLING-E2E-002\n  TOOLING-E2E-003\n  TOOLING-E2E-004\n  TOOLING-E2E-005\n  TOOLING-E2E-006\n  TOOLING-E2E-007\n  TOOLING-E2E-008\n  TOOLING-E2E-009\n    44\t- `TOOLING-CON-016`: When Ruby source deletes descendants of a `Dir.mktmpdir` root, `RSpec/SharedTemporaryPathCleanup` shall report no offense for those paths.\n    45\t\n    46\t## End-to-end\n    47\t\n    48\t- `TOOLING-E2E-001`: When `scripts/agent-rubocop` inspects source that deletes `Dir.tmpdir`, it shall report `RSpec/SharedTemporaryPathCleanup` with an unsuccessful exit status.\n    49\t- `TOOLING-E2E-002`: When a maintainer runs the isolated installation verification command with access to public RubyGems, the command shall build and install the current gem with its declared runtime dependencies into an owned empty gem environment.\n    50\t- `TOOLING-E2E-003`: When the isolated installation verification succeeds, the installed public command shall pass its help and faithful-split audit checks from a project outside the checkout.\n    51\t\n    52\t### Isolated consumer installation\n    53\t\n    54\t- `TOOLING-E2E-004`: When the isolated installation verification runs child processes, it shall exclude inherited Bundler activation and development-gem paths while allowing the selected Ruby's default gems.\n    55\t- `TOOLING-E2E-005`: When the isolated installation verification completes, its evidence shall identify the checkout state, runtime, package artifact, dependency resolution, and each phase's command, working directory, status, duration, stdout, and stderr without transport secrets.\n    56\t- `TOOLING-E2E-006`: If an installation phase, isolation check, timeout, or public expectation fails, then the isolated installation verification shall exit nonzero and identify the failed phase.\n    57\t- `TOOLING-E2E-007`: If the isolated installation verification retries a transient transport failure, then it shall use a fresh empty gem environment and preserve evidence for both attempts.\n    58\t- `TOOLING-E2E-008`: When the isolated installation verification succeeds or fails, it shall remove only temporary files beneath its owned root and preserve requested exported evidence.\n    59\t- `TOOLING-E2E-009`: If a child process exceeds its phase deadline, then the isolated installation verification shall terminate and reap that process before reporting failure.\n    60\t\n    61\t## Invariants\n    62\t\n    63\t## Monitors\n    59\t\n    60\t  Scenario: Clean up only owned temporary files\n    61\t    When verification succeeds or fails\n    62\t    Then all temporary installation files remain inside the allocated root\n    63\t    And cleanup removes only owned files\n    64\t    And requested evidence remains available after cleanup\n    65\t```\n    66\t\n    67\t## Dependencies\n    68\t\n    69\tInstalled-command characterization C10 is complete. Existing [CLI](../../evals/cli.md) and [inventory](../../evals/inventory.md) evals define the public outcomes. The documented Ruby environment and public RubyGems access supply installation prerequisites.\n    70\t\n    71\t## EARS Specifications\n    72\t- `TOOLING-E2E-002`\n    73\t- `TOOLING-E2E-003`\n    74\t- `TOOLING-E2E-004`\n    75\t- `TOOLING-E2E-005`\n    76\t- `TOOLING-E2E-006`\n    77\t- `TOOLING-E2E-007`\n    78\t- `TOOLING-E2E-008`\n    79\t- `TOOLING-E2E-009`\n    80\t\n    81\t## Verification Checks\n    82\tThe maintainer-run acceptance check is `bundle exec ruby scripts/verify-isolated-install` with the supported Ruby and public RubyGems access. It checks `TOOLING-E2E-002` through `TOOLING-E2E-009`; the existing `CLI-CON-001`, `CLI-CON-002`, `CLI-E2E-001`, `CLI-CON-007`, and `INVENTORY-CON-001` / `INVENTORY-E2E-002` define the installed command results reused by `TOOLING-E2E-003`.\n    83\t\n    84\tAutomated checks for the new driver are pending definition of its smallest test seam during Redesign System. The approved proposal describes the command and behavior but no stable driver API or evidence schema. A test that asserts only that the command file exists would not establish any of these evals, and a realistic network install does not belong in ordinary RSpec. Before implementation, define offline tests that exercise the driver's observable success/failure decisions with controlled child-process results, plus the maintainer-run public RubyGems installation. Keep each `@spec` test in `spec/` and link one or more tests to every new eval before completing implementation.\n    85\t\n    86\t## Implementation Plan\n    87\t\n    88\t## Issues\n"}
+send_message({"target":"/root","message":"gAAAAABrF4aIC648_mhDhR5tPmaenxOuthZnA7JahWOytf4UvBu0TgHGskW6S-QKe275bw3FE6S3rpU7tah3k84j-nxBlW47XM-xORsQm2nsdrbi5CTS57Jkjf9IN36ZO3-lbk0dp1y6VqNFPns3az5ZoQuaMoi3IczhjjbmooaXvsPgJQ10z6RkNbWBfZp0mZ7RzHC9gLtRfa4fFRCnBknoTRYGEOogsFnLGaLxwfxnYnv12uLMKfm9Rb4jZQgh_tIaxSOc7AIxTNPnFD3XGAZt2HxI-iqWorSnobN-fOv94cm2WVAbchR1kba0aV_QALBat_zQgq3MzxHPeifK35jfxe3JuNgOFodOYqKaZuX5qMV1eq1Hcj_kHiLTtPHIpqvBPFyyAlIO6EgnOumHL1tCVByrbSdSwxwvnyYhD2bPYI6hrh-J4yaMGB5wZrOeFy6lkjW-q7Kkzrx3YrEcLux3oHvnBFf1C6wu9r5L_OvSdBUT7dirv53s8CmLxauhjIGZEtg62XpX___hQ7Gt0pMKdS-espXi_v5kvNl2utO2GZDd92uNXptqJlG9Uip8lRSs1_xjaQrDGd4_niB7TuQvCqdO8lxGunQLpPUD6vxMSWn4wK4aPUYjBaPL4COaqy9TcGrAGTKyqMjC55qhe2FD7V8ljYa_YT9INkaBsoMNPSMJgEOhp2pwdxzB6smhnM5Lk13ZDS7NRfLwUTHn1sfQyKe0m7RwcpsC9sP9xbXa0omzlxiIYwgcgfuyv-rWaKa7N0GHW8M8O1PP6EFuoAPSYIsblkeWz7RIV1fKyPCrT-kJyrHKpuTW8kz1njpVEqwRL625ZNmMVkX9CEwI-ZFyONMHUZoND0mrsahIqBl0cnpkuixlph9Qv1aN-be_wPk1Gqa2xdpkcMqMGUzvRphw_Me8tfzk9RQvZyn_hoXaBnPcf44HfbZp85rJDe4VCGJAoYv_M7Ub03jryzjf0fjR-yYmLnxO8RWW0o2s8ifBXbnEiLA-mdJWnrWVWCEaz-NvfkmNHC7RRFsPTlXCJvPVnMUisgJRp3rVbRmO437Oir7Zl-7IT5EWxBn6-oqyOU0AiywZ1EcvY5wNiZFYpTgXhIibFX-vk1oNNZN52h74Le-M8ZwjWEB30sIAIByNTZMiU9mkc_TemdL0bZFhTf_KW6aC0ohlVsDuAJKOfscaVKzMhQUnv9_6o4OhD9i-iCY74_HO3EJQ1x_OnBZIMIbesvSACxrpg6u6mzu3yz5-A73yPgKee3UT6fW_pMyZzoaB30TanF1oPFiYX0RL8Mh9MFu7guSc6EN6hre-faO7GMiKyV4DDa1twRWVUmW585LVAmCwpkxua1WXcYdYadlYfryLS2vcog=="}) → 
+wait_agent({"timeout_ms":30000}) → {"message":"Wait completed.","timed_out":false}
+exec(const r=await tools.exec_command({cmd:"find lib/spec_split_audit -maxdepth 2 -type f -print | sort; sed -n '1,100p' spec/system/installed_cli_spec.rb; sed -n '1,80p' spec/spec_helper.rb; cat spec-split-audit.gemspec | sed -n '1,100p'",workdir:"/Users/kevin.fitzpatrick/.codex/worktrees/5208/spec-split-audit",yield_time_ms:10000,max_output_tokens:3000});
+text(r.output);
+) → Script completed
+Wall time 1.2 seconds
+Output:
+
+lib/spec_split_audit/agent_git.rb
+lib/spec_split_audit/cli.rb
+lib/spec_split_audit/comparison.rb
+lib/spec_split_audit/coordinator.rb
+lib/spec_split_audit/identity.rb
+lib/spec_split_audit/inventory_worker.rb
+lib/spec_split_audit/inventory_worker_cli.rb
+lib/spec_split_audit/report.rb
+lib/spec_split_audit/structural_gate.rb
+lib/spec_split_audit/version.rb
+# frozen_string_literal: true
+
+require 'fileutils'
+require 'json'
+require 'open3'
+require 'rbconfig'
+require 'rubygems/package'
+require 'tmpdir'
+
+RSpec.describe 'installed spec-split-audit command' do
+  let(:faithful_source) do
+    <<~RUBY
+      RSpec.describe 'Installed widget' do
+        it('works') { raise 'example bodies must not run' }
+      end
+    RUBY
+  end
+
+  def checkout_root
+    File.expand_path('../..', __dir__)
+  end
+
+  def isolated_environment(root, project)
+    removed_keys = ENV.keys.grep(/\A(?:BUNDLE|BUNDLER)_/).to_h { |key| [key, nil] }
+    gem_home = File.join(root, 'installed-gems')
+    removed_keys.merge(
+      'RUBYOPT' => nil, 'RUBYLIB' => nil, 'GEM_HOME' => gem_home, 'GEM_PATH' => gem_home,
+      'BUNDLE_GEMFILE' => File.join(project, 'Gemfile'),
+      'BUNDLE_APP_CONFIG' => File.join(project, '.bundle'),
+      'BUNDLE_USER_HOME' => File.join(root, 'bundler')
+    )
+  end
+
+  def successful_command(*command, **)
+    stdout, stderr, status = Open3.capture3(*command, **)
+    raise "Command failed: #{command.inspect}\nstdout: #{stdout}\nstderr: #{stderr}" unless status.success?
+
+    stdout
+  end
+
+  def build_current_gem(root)
+    package = File.join(root, 'spec-split-audit.gem')
+    successful_command(RbConfig.ruby, '-S', 'gem', 'build', 'spec-split-audit.gemspec', '--output', package,
+                       chdir: checkout_root)
+    package
+  end
+
+  def runtime_dependencies(name)
+    spec = Gem.loaded_specs.fetch(name)
+    [spec, *spec.runtime_dependencies.flat_map { |dependency| runtime_dependencies(dependency.name) }].uniq
+  end
+
+  def cache_project_gems(project, package)
+    cache = File.join(project, 'vendor/cache')
+    FileUtils.mkdir_p(cache)
+    dependencies = runtime_dependencies('rspec')
+    FileUtils.cp(dependencies.map(&:cache_file), cache)
+    FileUtils.cp(package, File.join(cache, "#{Gem::Package.new(package).spec.full_name}.gem"))
+  end
+
+  def write_project_manifest(project, version)
+    File.write(File.join(project, 'Gemfile'), <<~RUBY)
+      source 'https://rubygems.org'
+      gem 'rspec', '= #{Gem.loaded_specs.fetch('rspec').version}'
+      gem 'spec-split-audit', '= #{version}'
+    RUBY
+  end
+
+  def install_project_bundle(environment, project)
+    bundler = Gem.loaded_specs.fetch('bundler')
+    bootstrap_environment = environment.merge('BUNDLE_GEMFILE' => nil)
+    successful_command(bootstrap_environment, RbConfig.ruby, '-S', 'gem', 'install', bundler.cache_file,
+                       '--local', '--no-document', chdir: project)
+    bundle = File.join(environment.fetch('GEM_HOME'), 'bin/bundle')
+    successful_command(bootstrap_environment, RbConfig.ruby, bundle, 'install', '--local', chdir: project)
+    bundle
+  end
+
+  def install_rspec_project(root, source)
+    package = build_current_gem(root)
+    version = Gem::Package.new(package).spec.version.to_s
+    project = write_separate_project(root, source)
+    write_project_manifest(project, version)
+    cache_project_gems(project, package)
+    environment = isolated_environment(root, project)
+    bundle = install_project_bundle(environment, project)
+    audit_path = File.join(environment.fetch('GEM_HOME'), 'gems', "spec-split-audit-#{version}")
+    { directory: project, environment: environment, bundle: bundle,
+      audit_path: File.realpath(audit_path) }
+  end
+
+  def write_separate_project(root, source)
+    project = File.join(root, 'separate-project')
+    FileUtils.mkdir_p(project)
+    File.write(File.join(project, 'original_spec.rb'), source)
+    File.write(File.join(project, 'replacement_spec.rb'), source)
+    project
+  end
+
+  def activated_gem_path(project)
+# frozen_string_literal: true
+
+unless ENV['SPEC_SPLIT_AUDIT_SKIP_SIMPLECOV'] == '1'
+  require 'simplecov'
+
+  class GitHubActionsCoverageFormatter
+    def format(result)
+      summary_path = ENV.fetch('GITHUB_STEP_SUMMARY', nil)
+      return unless summary_path
+
+      File.open(summary_path, 'a') do |summary|
+        summary.puts '### Test coverage'
+        summary.puts
+        summary.puts Kernel.format('**%.2f%% line coverage**', result.covered_percent)
+        summary.puts
+        summary.puts 'The detailed HTML report is available in the `ruby-coverage` workflow artifact.'
+      end
+    end
+  end
+
+  SimpleCov.start do
+    enable_coverage :branch
+    minimum_coverage line: 98, branch: 91
+    add_filter '/spec/'
+    add_filter '/audit-tests/'
+    formatter SimpleCov::Formatter::MultiFormatter.new(
+      [
+        SimpleCov::Formatter::HTMLFormatter,
+        GitHubActionsCoverageFormatter
+      ]
+    )
+  end
+end
+
+RSpec.configure(&:disable_monkey_patching!)
+# frozen_string_literal: true
+
+require_relative 'lib/spec_split_audit/version'
+
+Gem::Specification.new do |spec|
+  spec.name = 'spec-split-audit'
+  spec.version = SpecSplitAudit::VERSION
+  spec.authors = ['Kevin Fitzpatrick']
+  spec.required_ruby_version = '>= 3.4.9'
+
+  spec.summary = 'Audit an RSpec file split for equivalent testing behavior'
+  spec.homepage = 'https://github.com/kevin-fitzpatrick/spec-split-audit'
+
+  spec.files = Dir['lib/**/*.rb', 'exe/*', 'README.md']
+  spec.bindir = 'exe'
+  spec.executables = ['spec-split-audit']
+  spec.require_paths = ['lib']
+
+  spec.metadata['source_code_uri'] = spec.homepage
+  spec.metadata['rubygems_mfa_required'] = 'true'
+
+  spec.add_dependency('rspec-core', '~> 3.13')
+end
+
+exec(const patch = "*** Begin Patch\n*** Add File: /Users/kevin.fitzpatrick/.codex/worktrees/5208/spec-split-audit/lib/spec_split_audit/isolated_install_verifier.rb\n+# frozen_string_literal: true\n+\n+module SpecSplitAudit\n+  class IsolatedInstallVerifier\n+    def initialize(**)\n+    end\n+\n+    def run\n+      []\n+    end\n+  end\n+end\n*** End Patch";
+const out=await tools.apply_patch(patch); text(out);
+) → Script failed
+Wall time 1.6 seconds
+Output:
+
+Script error:
+Command blocked by PreToolUse hook: Probity: Codex Exec exited with signal SIGKILL:. Command: *** Begin Patch
+*** Add File: /Users/kevin.fitzpatrick/.codex/worktrees/5208/spec-split-audit/lib/spec_split_audit/isolated_install_verifier.rb
++# frozen_string_literal: true
++
++module SpecSplitAudit
++  class IsolatedInstallVerifier
++    def initialize(**)
++    end
++
++    def run
++      []
++    end
++  end
++end
+*** End Patch
+send_message({"target":"/root","message":"gAAAAABrF4a52knyLzljCf6m19HGgUeuPNLvMwgW0HhKzPJmF2ZsmAFB3jJiyOdMXygrqY36cJYxOzlyievWiw3AJR_4DVyBYd3wCOF0DrAMfWQPrrsIhOFOOvfIDsfNxY7DoGUqYNgA3qitRSAhK95A-ELn1CCzv48q-LiO-izP6FNB_BVJV9P-r_OgewEZZEyPmScAhUrWswQ7j0OHUEyj-wH71Xd7AF9co2HsH14H_LiId3ZZ7tPv2Ef_GCQCVSqrjxmFBdvdGk_-b-1r37NCFufupxFhXBXLuzYhj2xXGWliMTVIyuvlOFq035NmQunKIFeoOtnQuESllndZaXZnBgC3IMQ40VpviDFuAycJ2TPSZbtw81PxoSLNeedIiZ4mlskTt0hGpWFS1h8VIoh00Nxx53V1ZEK3DLscpvTa3_MEY-e93hjJdckRcKPRAONYvHR8OyIuU37Wipxgn3Wa29K1_BxxoFt96fDBIQvmJo8O7zhyOaRr-s53ZyCu72bTaTtH_gZ5TiqDcKb3Ee51M6Ns_gkXKN1BqhkMVSSpkplEjfbKYP0Pv1VrtPRjK35GekxQoYXJwOO4WttVR_3_8uMRUfrUoq4vox0u4fXJQbp8gq-c6tIbCMQAjq4woIEmEKwhaazQIU22YeDV5q5qiUTb9ETyW9v07Iw_OiBHD4K9S8f6_u78-p4aw4ILUyUVL3tqZVCztDylgv86rdnN5mdAUcg46Q=="}) → 
+exec(const patch = "*** Begin Patch\n*** Add File: /Users/kevin.fitzpatrick/.codex/worktrees/5208/spec-split-audit/spec/system/isolated_install_verifier_spec.rb\n+# frozen_string_literal: true\n+\n+require 'tmpdir'\n+\n+require_relative '../../lib/spec_split_audit/isolated_install_verifier'\n+\n+RSpec.describe SpecSplitAudit::IsolatedInstallVerifier do\n+  Result = Struct.new(:stdout, :stderr, :status, keyword_init: true)\n+\n+  # @spec TOOLING-E2E-002\n+  it 'builds the current gem and installs it into an owned empty gem environment' do\n+    Dir.mktmpdir('isolated-install-verifier') do |root|\n+      checkout = File.realpath(File.expand_path('../..', __dir__))\n+      calls = []\n+      runner = lambda do |argv, chdir:, env:, timeout:|\n+        calls << { argv: argv, chdir: chdir, env: env, timeout: timeout }\n+        Result.new(stdout: '', stderr: '', status: 0)\n+      end\n+      verifier = described_class.new(checkout: checkout, root: root, ruby: RbConfig.ruby,\n+                                     gem_program: Gem.default_exec_format.sub('%s', 'gem'), runner: runner)\n+\n+      verifier.run\n+\n+      build_call = calls.find { |call| call.fetch(:argv).include?('build') }\n+      install_call = calls.find { |call| call.fetch(:argv).include?('install') }\n+      expect(build_call.fetch(:chdir)).to eq(checkout)\n+      expect(install_call.fetch(:chdir)).to eq(File.join(root, 'project'))\n+      expect(install_call.fetch(:env).fetch('GEM_HOME')).to eq(File.join(root, 'gems'))\n+      expect(install_call.fetch(:env).fetch('GEM_PATH')).to eq(File.join(root, 'gems'))\n+    end\n+  end\n+end\n*** End Patch";
+const out=await tools.apply_patch(patch); text(out);
+) → 
+
+## Current file content
+
+(file does not exist)
+
+## Pending action
+
+File: /Users/kevin.fitzpatrick/.codex/worktrees/5208/spec-split-audit/spec/system/isolated_install_verifier_spec.rb
+
+*** Add File: /Users/kevin.fitzpatrick/.codex/worktrees/5208/spec-split-audit/spec/system/isolated_install_verifier_spec.rb
++# frozen_string_literal: true
++
++require 'tmpdir'
++
++require_relative '../../lib/spec_split_audit/isolated_install_verifier'
++
++RSpec.describe SpecSplitAudit::IsolatedInstallVerifier do
++  Result = Struct.new(:stdout, :stderr, :status, keyword_init: true)
++
++  # @spec TOOLING-E2E-002
++  it 'builds the current gem and installs it into an owned empty gem environment' do
++    Dir.mktmpdir('isolated-install-verifier') do |root|
++      checkout = File.realpath(File.expand_path('../..', __dir__))
++      calls = []
++      runner = lambda do |argv, chdir:, env:, timeout:|
++        calls << { argv: argv, chdir: chdir, env: env, timeout: timeout }
++        Result.new(stdout: '', stderr: '', status: 0)
++      end
++      verifier = described_class.new(checkout: checkout, root: root, ruby: RbConfig.ruby,
++                                     gem_program: Gem.default_exec_format.sub('%s', 'gem'), runner: runner)
++
++      verifier.run
++
++      build_call = calls.find { |call| call.fetch(:argv).include?('build') }
++      install_call = calls.find { |call| call.fetch(:argv).include?('install') }
++      expect(build_call.fetch(:chdir)).to eq(checkout)
++      expect(install_call.fetch(:chdir)).to eq(File.join(root, 'project'))
++      expect(install_call.fetch(:env).fetch('GEM_HOME')).to eq(File.join(root, 'gems'))
++      expect(install_call.fetch(:env).fetch('GEM_PATH')).to eq(File.join(root, 'gems'))
++    end
++  end
++end
+*** End Patch
+
+## Response format
+
+Respond with a single JSON object of exactly this shape:
+{"kind":"pass"|"violation","reason":"<short explanation>"}
+On "pass", leave reason an empty string (""); only a "violation" needs an explanation.
+Return JSON only. No prose, no code fences.

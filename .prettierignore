@@ -2,3 +2,5 @@ dist/
 node_modules/
 coverage/
 package-lock.json
+# Preserve the exact captured validator prompt and its checksum.
+examples/promptfoo-baseline/original-prompt.txt

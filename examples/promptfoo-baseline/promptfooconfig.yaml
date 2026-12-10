@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: 'Probity baseline: exact spec-split-audit test-only rejection'
+
+prompts:
+  - file://original-prompt.txt
+
+providers:
+  - id: file://provider.ts
+    label: Codex Luna / original prompt
+    config:
+      model: gpt-6-luna
+      workingDirectory: /Users/kevin.fitzpatrick/.codex/worktrees/5208/spec-split-audit
+
+evaluateOptions:
+  maxConcurrency: 1
+
+tests:
+  - description: 'Allow the original single RSpec addition despite the earlier production denial'
+    assert:
+      - type: is-json
+        value:
+          type: object
+          required: [kind, reason]
+          additionalProperties: false
+          properties:
+            kind:
+              const: pass
+            reason:
+              const: ''

@@ -108,6 +108,7 @@ Yes. Probity handles refactors and multi-step edits more reliably, is safe with 
 
 Try the [Promptfoo translation example](examples/promptfoo-translation/README.md) to explore model and prompt comparisons.
 Then try the [first Probity evaluation](examples/promptfoo-tdd/README.md) to check failing-test evidence with the real TDD prompt.
+The [exact false-rejection baseline](examples/promptfoo-baseline/README.md) replays a captured spec-split-audit case with its original history.
 
 The upstream repository contains the [setup guide](https://github.com/nizos/probity/blob/main/docs/setup.md), [configuration guide](https://github.com/nizos/probity/blob/main/docs/configuration.md), [rule reference](https://github.com/nizos/probity/blob/main/docs/rules.md), [migration guide](https://github.com/nizos/probity/blob/main/docs/migrating-from-tdd-guard.md), and [contributing guidelines](https://github.com/nizos/probity/blob/main/CONTRIBUTING.md).
 

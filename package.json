@@ -50,6 +50,8 @@
     "eval:translation": "promptfoo eval --config examples/promptfoo-translation/promptfooconfig.yaml --no-cache",
     "eval:tdd": "promptfoo eval --config examples/promptfoo-tdd/promptfooconfig.yaml --no-cache",
     "eval:tdd:validate": "promptfoo validate config --config examples/promptfoo-tdd/promptfooconfig.yaml",
+    "eval:baseline": "promptfoo eval --config examples/promptfoo-baseline/promptfooconfig.yaml --no-cache",
+    "eval:baseline:validate": "promptfoo validate config --config examples/promptfoo-baseline/promptfooconfig.yaml",
     "eval:validate": "promptfoo validate config --config examples/promptfoo-translation/promptfooconfig.yaml",
     "eval:view": "promptfoo view",
     "typecheck": "tsc --noEmit",
