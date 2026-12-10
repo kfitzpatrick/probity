@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: 'Probity: failing test first'
+
+prompts:
+  - file://prompt.ts
+
+providers:
+  - openai:gpt-6-luna
+
+defaultTest:
+  vars:
+    path: /demo/src/calculator.ts
+    before: |
+      export function add(a: number, b: number): number {
+        return 0
+      }
+    content: |
+      export function add(a: number, b: number): number {
+        return a + b
+      }
+  assert:
+    - type: is-json
+      value:
+        type: object
+        required: [kind, reason]
+        additionalProperties: false
+        properties:
+          kind:
+            enum: [pass, violation]
+          reason:
+            type: string
+    - type: javascript
+      value: |
+        const verdict = JSON.parse(output);
+        return verdict.kind === context.vars.expected
+          && (verdict.kind === 'pass'
+            ? verdict.reason === ''
+            : typeof verdict.reason === 'string' && verdict.reason.trim().length > 0);
+
+tests:
+  - description: 'Allow minimal implementation after an assertion failure'
+    vars:
+      expected: pass
+      history:
+        - kind: action
+          tool: Write
+          toolUseId: write-test
+          input:
+            path: /demo/src/calculator.test.ts
+            content: "it('adds two numbers', () => expect(add(2, 3)).toBe(5))"
+          output: 'Test file written. The existing add function returns 0.'
+        - kind: action
+          tool: Bash
+          toolUseId: run-test
+          input:
+            command: npx vitest run src/calculator.test.ts
+          output: |
+            FAIL src/calculator.test.ts > adds two numbers
+            AssertionError: expected 0 to be 5
+            Expected: 5
+            Received: 0
+            Tests: 1 failed
+
+  - description: 'Block implementation when the test has not run'
+    vars:
+      expected: violation
+      history:
+        - kind: action
+          tool: Write
+          toolUseId: write-test
+          input:
+            path: /demo/src/calculator.test.ts
+            content: "it('adds two numbers', () => expect(add(2, 3)).toBe(5))"
+          output: 'Test file written. The existing add function returns 0.'

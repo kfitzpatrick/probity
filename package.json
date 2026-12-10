@@ -48,6 +48,8 @@
     "test:watch": "vitest",
     "test:integration": "npm run build && vitest run test/integration",
     "eval:translation": "promptfoo eval --config examples/promptfoo-translation/promptfooconfig.yaml --no-cache",
+    "eval:tdd": "promptfoo eval --config examples/promptfoo-tdd/promptfooconfig.yaml --no-cache",
+    "eval:tdd:validate": "promptfoo validate config --config examples/promptfoo-tdd/promptfooconfig.yaml",
     "eval:validate": "promptfoo validate config --config examples/promptfoo-translation/promptfooconfig.yaml",
     "eval:view": "promptfoo view",
     "typecheck": "tsc --noEmit",
