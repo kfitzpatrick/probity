@@ -47,6 +47,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:integration": "npm run build && vitest run test/integration",
+    "eval:translation": "promptfoo eval --config examples/promptfoo-translation/promptfooconfig.yaml --no-cache",
+    "eval:validate": "promptfoo validate config --config examples/promptfoo-translation/promptfooconfig.yaml",
+    "eval:view": "promptfoo view",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --fix",
     "lint:check": "eslint .",
@@ -81,6 +84,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^16.4.0",
     "prettier": "^3.8.3",
+    "promptfoo": "0.127.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.58.2",
     "vitest": "^4.1.4"

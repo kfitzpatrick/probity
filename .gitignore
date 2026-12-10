@@ -32,6 +32,9 @@ pnpm-debug.log*
 coverage/
 .nyc_output/
 
+# Local Promptfoo state
+.promptfoo/
+
 # Probity session state (runtime-only)
 .probity/
 
