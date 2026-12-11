@@ -23,6 +23,6 @@
     "declarationMap": true,
     "sourceMap": true
   },
-  "include": ["src/**/*", "test/**/*", "examples/**/*.ts"],
+  "include": ["src/**/*", "test/**/*", "promptfoo-examples/**/*.ts"],
   "exclude": ["dist", "node_modules"]
 }
