@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import SpecSplitAuditGuidanceProvider from './provider.js'
 
 const prompt = readFileSync(
-  new URL('../promptfoo-baseline/original-prompt.txt', import.meta.url),
+  new URL('../baseline/original-prompt.txt', import.meta.url),
   'utf8',
 )
 const workingDirectory = '/original/spec-split-audit'

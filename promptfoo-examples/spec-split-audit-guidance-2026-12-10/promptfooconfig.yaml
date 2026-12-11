@@ -2,7 +2,7 @@
 description: 'Probity: spec-split-audit guidance present vs omitted (2026-12-10)'
 
 prompts:
-  - file://../promptfoo-baseline/original-prompt.txt
+  - file://../baseline/original-prompt.txt
 
 providers:
   - id: file://provider.ts

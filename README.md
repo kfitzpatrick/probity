@@ -106,9 +106,9 @@ Yes. Probity handles refactors and multi-step edits more reliably, is safe with 
 
 ## Documentation and contributing
 
-Try the [first Probity evaluation](promptfoo-examples/promptfoo-tdd/README.md) to check failing-test evidence with the real TDD prompt.
-The [exact false-rejection baseline](promptfoo-examples/promptfoo-baseline/README.md) replays a captured spec-split-audit case with its original history.
-The [spec-split-audit guidance comparison](promptfoo-examples/promptfoo-spec-split-audit-guidance-2026-12-10/README.md) tests the effect of repository guidance in two provider conditions.
+Try the [first Probity evaluation](promptfoo-examples/tdd/README.md) to check failing-test evidence with the real TDD prompt.
+The [exact false-rejection baseline](promptfoo-examples/baseline/README.md) replays a captured spec-split-audit case with its original history.
+The [spec-split-audit guidance comparison](promptfoo-examples/spec-split-audit-guidance-2026-12-10/README.md) tests the effect of repository guidance in two provider conditions.
 
 The upstream repository contains the [setup guide](https://github.com/nizos/probity/blob/main/docs/setup.md), [configuration guide](https://github.com/nizos/probity/blob/main/docs/configuration.md), [rule reference](https://github.com/nizos/probity/blob/main/docs/rules.md), [migration guide](https://github.com/nizos/probity/blob/main/docs/migrating-from-tdd-guard.md), and [contributing guidelines](https://github.com/nizos/probity/blob/main/CONTRIBUTING.md).
 

@@ -22,7 +22,7 @@ class VerifyContextTests(unittest.TestCase):
         (Path(self.cwd) / "AGENTS.md").write_text(self.repo)
         self.sdk = self.root / "sdk.json"
         self.sdk.write_text(json.dumps({"version": VERSION}))
-        self.prompt = (HERE.parent / "promptfoo-baseline" / "original-prompt.txt").read_text()
+        self.prompt = (HERE.parent / "baseline" / "original-prompt.txt").read_text()
         self.export = {
             "runtimeOptions": {"cache": False},
             "config": {"providers": [{"config": {"model": MODEL, "workingDirectory": self.cwd, "repositoryInstructions": condition}} for condition in ["present", "omitted"]]},

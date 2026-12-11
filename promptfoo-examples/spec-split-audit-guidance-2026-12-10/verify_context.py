@@ -147,7 +147,7 @@ def verify_export(export_path, codex_home, sdk_package_path=SDK_PACKAGE):
     export = load_json(export_path)
     require(export.get("runtimeOptions", {}).get("cache") is False, "export must record cache=false")
     require(load_json(sdk_package_path).get("version") == VERSION, "unsupported installed Codex SDK version")
-    frozen = (HERE.parent / "promptfoo-baseline" / "original-prompt.txt").read_bytes()
+    frozen = (HERE.parent / "baseline" / "original-prompt.txt").read_bytes()
     require(hashlib.sha256(frozen).hexdigest() == PROMPT_SHA256, "frozen prompt file hash mismatch")
     providers = export["config"]["providers"]
     require(len(providers) == 2, "expected two configured providers")
