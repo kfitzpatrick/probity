@@ -106,8 +106,7 @@ Yes. Probity handles refactors and multi-step edits more reliably, is safe with 
 
 ## Documentation and contributing
 
-Try the [Promptfoo translation example](examples/promptfoo-translation/README.md) to explore model and prompt comparisons.
-Then try the [first Probity evaluation](examples/promptfoo-tdd/README.md) to check failing-test evidence with the real TDD prompt.
+Try the [first Probity evaluation](examples/promptfoo-tdd/README.md) to check failing-test evidence with the real TDD prompt.
 The [exact false-rejection baseline](examples/promptfoo-baseline/README.md) replays a captured spec-split-audit case with its original history.
 The [spec-split-audit guidance comparison](examples/promptfoo-spec-split-audit-guidance-2026-12-10/README.md) tests the effect of repository guidance in two provider conditions.
 
