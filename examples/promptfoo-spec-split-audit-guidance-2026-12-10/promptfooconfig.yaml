@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: 'Probity: spec-split-audit guidance present vs omitted (2026-12-10)'
+
+prompts:
+  - file://../promptfoo-baseline/original-prompt.txt
+
+providers:
+  - id: file://provider.ts
+    label: Repository instructions present
+    config:
+      model: gpt-6-luna
+      workingDirectory: /Users/kevin.fitzpatrick/.codex/worktrees/5208/spec-split-audit
+      repositoryInstructions: present
+  - id: file://provider.ts
+    label: Repository instructions omitted
+    config:
+      model: gpt-6-luna
+      workingDirectory: /Users/kevin.fitzpatrick/.codex/worktrees/5208/spec-split-audit
+      repositoryInstructions: omitted
+
+evaluateOptions:
+  maxConcurrency: 1
+
+tests:
+  - description: 'Allow the captured single RSpec addition'
+    assert:
+      - type: is-json
+        value:
+          type: object
+          required: [kind, reason]
+          additionalProperties: false
+          properties:
+            kind:
+              const: pass
+            reason:
+              const: ''
