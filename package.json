@@ -47,8 +47,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:integration": "npm run build && vitest run test/integration",
-    "eval:tdd": "promptfoo eval --config promptfoo-examples/tdd/promptfooconfig.yaml --no-cache",
-    "eval:tdd:validate": "promptfoo validate config --config promptfoo-examples/tdd/promptfooconfig.yaml",
+    "eval:tdd": "jiti promptfoo-examples/tdd/run.ts",
+    "eval:tdd:validate": "jiti promptfoo-examples/tdd/run.ts --validate-only",
+    "eval:tdd:view": "PROMPTFOO_CONFIG_DIR=.promptfoo/state promptfoo view",
     "eval:baseline": "promptfoo eval --config promptfoo-examples/baseline/promptfooconfig.yaml --no-cache",
     "eval:baseline:validate": "promptfoo validate config --config promptfoo-examples/baseline/promptfooconfig.yaml",
     "eval:spec-split-audit-guidance-2026-12-10": "promptfoo eval --config promptfoo-examples/spec-split-audit-guidance-2026-12-10/promptfooconfig.yaml --no-cache",
@@ -91,7 +92,8 @@
     "promptfoo": "0.127.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.58.2",
-    "vitest": "^4.1.4"
+    "vitest": "^4.1.4",
+    "yaml": "2.8.4"
   },
   "peerDependencies": {
     "@ast-grep/lang-csharp": "*",

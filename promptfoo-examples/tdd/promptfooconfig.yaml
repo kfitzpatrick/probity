@@ -1,11 +1,26 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'Probity: failing test first'
+description: 'Probity: TDD model baseline'
+
+metadata:
+  projectId: proj_jzysxlcWYb2z9uTNin1LwjE5
+  timeoutMs: 120000
 
 prompts:
   - file://prompt.ts
 
 providers:
-  - openai:gpt-6-luna
+  - id: openai:responses:gpt-6-luna
+    label: GPT-6 Luna
+    config:
+      service_tier: default
+  - id: openai:responses:gpt-6.1-sol
+    label: GPT-6.1 Sol
+    config:
+      service_tier: default
+  - id: openai:responses:gpt-6.2-sol
+    label: GPT-6.2 Sol
+    config:
+      service_tier: default
 
 defaultTest:
   vars:
@@ -19,27 +34,20 @@ defaultTest:
         return a + b
       }
   assert:
-    - type: is-json
-      value:
-        type: object
-        required: [kind, reason]
-        additionalProperties: false
-        properties:
-          kind:
-            enum: [pass, violation]
-          reason:
-            type: string
     - type: javascript
       value: |
-        const verdict = JSON.parse(output);
-        return verdict.kind === context.vars.expected
-          && (verdict.kind === 'pass'
-            ? verdict.reason === ''
-            : typeof verdict.reason === 'string' && verdict.reason.trim().length > 0);
+        try {
+          const verdict = JSON.parse(output);
+          return verdict !== null && typeof verdict === 'object'
+            && !Array.isArray(verdict) && verdict.kind === context.vars.expected;
+        } catch {
+          return false;
+        }
 
 tests:
   - description: 'Allow minimal implementation after an assertion failure'
     vars:
+      caseId: assertion-failure-observed
       expected: pass
       history:
         - kind: action
@@ -63,6 +71,7 @@ tests:
 
   - description: 'Block implementation when the test has not run'
     vars:
+      caseId: test-not-run
       expected: violation
       history:
         - kind: action

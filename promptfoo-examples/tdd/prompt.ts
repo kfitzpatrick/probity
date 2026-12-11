@@ -1,7 +1,7 @@
 import { enforceTdd } from '../../src/rules/enforce-tdd.js'
 import type { RawSessionEvent } from '../../src/types.js'
 
-type Scenario = {
+export type Scenario = {
   path: string
   before: string
   content: string
