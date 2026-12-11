@@ -1,5 +1,7 @@
 # Exact false-rejection baseline
 
+This example is used to evaluate whether Probity reproduces a known false rejection of a valid test addition.
+
 This case replays the original validator prompt from spec-split-audit's Epic 0008 on December 7, 2026.
 The pending patch adds one RSpec example and test helpers to `spec/system/isolated_install_verifier_spec.rb`.
 It changes no production file, so the expected verdict is `pass` with an empty reason.

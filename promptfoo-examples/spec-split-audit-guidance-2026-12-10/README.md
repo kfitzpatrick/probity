@@ -1,6 +1,6 @@
 # Spec-split-audit guidance comparison — 2026-12-10
 
-This comparison asks whether repository instructions contribute to false rejection of the captured test addition.
+This example is used to evaluate whether spec-split-audit's repository guidance changes how often Probity wrongly rejects a valid test addition.
 It reads the unchanged capture from [the baseline example](../baseline/README.md).
 Its provider, configuration, tests, and context audit live in this directory.
 Promptfoo shows two provider columns for the same case:

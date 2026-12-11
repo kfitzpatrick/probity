@@ -1,6 +1,7 @@
 # First Probity evaluation
 
-This demonstration checks one rule: production behavior needs an observed failing test first.
+This example is used to evaluate Probity's test-first rule with two simple synthetic cases.
+It compares a production write after an observed assertion failure with the same write before any test run.
 Both cases replace the same `add` stub with the same implementation.
 
 | Case                  | Recent history                                            | Expected verdict |
